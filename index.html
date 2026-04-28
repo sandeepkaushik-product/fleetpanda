@@ -1,0 +1,2859 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FleetPanda Storm Command Center</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: #101b2c;
+      --panel-2: #0d1726;
+      --panel-3: #142238;
+      --line: rgba(148, 163, 184, .18);
+      --muted: #8fa0b7;
+      --text: #e8eef8;
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, .18);
+      --green: #22c55e;
+      --blue: #2d8cff;
+      --orange: #f59e0b;
+      --purple: #a855f7;
+      --cyan: #22d3ee;
+      --shadow: 0 18px 55px rgba(0, 0, 0, .34);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 35% -10%, rgba(34, 197, 94, .11), transparent 32rem),
+        radial-gradient(circle at 100% 15%, rgba(45, 140, 255, .12), transparent 34rem),
+        var(--bg);
+    }
+
+    button, input { font: inherit; }
+
+    .app {
+      display: grid;
+      grid-template-columns: 276px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 26px 18px 20px;
+      background: linear-gradient(180deg, #0a1424, #081321 62%, #07101e);
+      border-right: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 4px 34px;
+      font-weight: 800;
+      letter-spacing: .01em;
+      font-size: 24px;
+    }
+
+    .logo {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: #04131c;
+      background: linear-gradient(145deg, #f8fafc, #c7d2fe);
+      box-shadow: inset 0 -2px 4px rgba(0, 0, 0, .2);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .logo::before,
+    .logo::after {
+      content: "";
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      top: -4px;
+      border-radius: 999px;
+      background: #06101c;
+      border: 3px solid #2dd4bf;
+    }
+
+    .logo::before { left: -2px; }
+    .logo::after { right: -2px; }
+
+    .nav-section {
+      margin-bottom: 28px;
+    }
+
+    .nav-title {
+      margin: 0 4px 10px;
+      color: #73839a;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .nav-item {
+      width: 100%;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 14px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: #aab6c7;
+      background: transparent;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: #dff8e9;
+      background: linear-gradient(90deg, rgba(34, 197, 94, .24), rgba(45, 140, 255, .12));
+      border-color: rgba(34, 197, 94, .22);
+      box-shadow: inset 3px 0 0 var(--green);
+    }
+
+    .nav-icon {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      color: inherit;
+    }
+
+    .badge {
+      margin-left: auto;
+      min-width: 30px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      color: #fff;
+      background: var(--red);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .storm-card {
+      margin-top: auto;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(15, 23, 42, .7);
+    }
+
+    .storm-card small {
+      display: block;
+      color: #7c8da4;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .storm-select {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: #dbe6f5;
+      font-weight: 800;
+    }
+
+    .storm-select span {
+      display: block;
+      color: #9caec2;
+      margin-top: 2px;
+      font-weight: 650;
+    }
+
+    .manage {
+      width: 100%;
+      height: 46px;
+      margin-top: 14px;
+      border: 1px solid rgba(148, 163, 184, .24);
+      border-radius: 7px;
+      color: #c8d4e5;
+      background: rgba(15, 23, 42, .5);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .copyright {
+      margin: 18px 4px 0;
+      color: #65758c;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      min-height: 92px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 22px;
+      padding: 18px 30px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(7, 17, 31, .76);
+      backdrop-filter: blur(16px);
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(22px, 2vw, 30px);
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .subhead {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      color: #fff;
+      background: #d92f3a;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .top-meta {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      justify-content: flex-end;
+      color: #a2afc0;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .live {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #d8ffe3;
+      font-weight: 900;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--green);
+      box-shadow: 0 0 0 5px rgba(34, 197, 94, .13);
+    }
+
+    .bell {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, .12);
+      border: 1px solid var(--line);
+    }
+
+    .bell .badge {
+      position: absolute;
+      top: -5px;
+      right: -4px;
+      min-width: 23px;
+      height: 20px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    .user {
+      display: grid;
+      grid-template-columns: 44px auto;
+      align-items: center;
+      gap: 11px;
+      min-width: 190px;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(135deg, #b06b3d, #f3c29f 55%, #57351f);
+      border: 2px solid rgba(255, 255, 255, .18);
+      font-weight: 900;
+    }
+
+    .user strong,
+    .user span { display: block; }
+
+    .user span {
+      margin-top: 2px;
+      color: #8ea0b8;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .content {
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      gap: 12px;
+      padding: 14px 26px 24px;
+      min-height: calc(100vh - 92px);
+    }
+
+    .content.alerts-mode,
+    .content.map-mode,
+    .content.jobs-mode,
+    .content.resources-mode {
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    .content.alerts-mode > .metrics,
+    .content.alerts-mode > .alerts-ribbon,
+    .content.alerts-mode > .dashboard-grid,
+    .content.map-mode > .metrics,
+    .content.map-mode > .alerts-ribbon,
+    .content.jobs-mode > .metrics,
+    .content.jobs-mode > .alerts-ribbon,
+    .content.resources-mode > .metrics,
+    .content.resources-mode > .alerts-ribbon {
+      display: none;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(132px, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      min-height: 104px;
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr);
+      align-content: center;
+      gap: 14px;
+      padding: 18px 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(20, 34, 56, .9), rgba(12, 24, 40, .9));
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+      cursor: pointer;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    .metric.red { background: linear-gradient(135deg, rgba(239, 68, 68, .2), rgba(20, 34, 56, .9) 64%); }
+
+    .metric:hover,
+    .metric.active {
+      transform: translateY(-2px);
+      border-color: rgba(96, 165, 250, .45);
+      background: linear-gradient(180deg, rgba(30, 47, 76, .95), rgba(12, 24, 40, .92));
+    }
+
+    .metric-icon {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: rgba(45, 140, 255, .14);
+      color: var(--blue);
+    }
+
+    .metric-icon.red {
+      color: var(--red);
+      background: rgba(239, 68, 68, .16);
+    }
+
+    .metric-icon.green {
+      color: var(--green);
+      background: rgba(34, 197, 94, .15);
+    }
+
+    .metric-icon.orange {
+      color: var(--orange);
+      background: rgba(245, 158, 11, .15);
+    }
+
+    .metric-title {
+      color: #9bacbf;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      margin-top: 6px;
+      color: #f1f5fb;
+      font-size: 25px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .metric-foot {
+      margin-top: 8px;
+      color: #8f9eb1;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .delta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      color: #bffbd0;
+      background: rgba(34, 197, 94, .15);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .delta.bad { color: #ffb7b7; background: rgba(239, 68, 68, .16); }
+
+    .alerts-ribbon {
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid rgba(239, 68, 68, .28);
+      border-radius: 8px;
+      background:
+        linear-gradient(90deg, rgba(239, 68, 68, .2), rgba(245, 158, 11, .1), rgba(239, 68, 68, .1)),
+        rgba(15, 23, 42, .82);
+      overflow-x: auto;
+    }
+
+    .ribbon-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 12px;
+      color: #ffb3b3;
+      font-weight: 900;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      flex: 0 0 auto;
+    }
+
+    .alert-chip {
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 13px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 999px;
+      color: #ffc4ad;
+      background: rgba(239, 68, 68, .2);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    .alert-chip.active {
+      border-color: rgba(248, 113, 113, .72);
+      background: rgba(239, 68, 68, .32);
+      box-shadow: inset 0 -2px 0 rgba(248, 113, 113, .55);
+    }
+
+    .view-all {
+      margin-left: auto;
+      border: 0;
+      color: #aac8ff;
+      background: transparent;
+      font-weight: 900;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .alert-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .alert-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      padding: 14px;
+      border: 1px solid rgba(148, 163, 184, .18);
+      border-radius: 8px;
+      background: rgba(15, 23, 42, .58);
+    }
+
+    .alert-card.critical {
+      border-color: rgba(239, 68, 68, .32);
+      background: rgba(239, 68, 68, .11);
+    }
+
+    .alert-card.high {
+      border-color: rgba(245, 158, 11, .34);
+      background: rgba(245, 158, 11, .1);
+    }
+
+    .alert-card.info {
+      border-color: rgba(45, 140, 255, .3);
+      background: rgba(45, 140, 255, .1);
+    }
+
+    .alert-card h3 {
+      margin: 0 0 5px;
+      font-size: 15px;
+    }
+
+    .alert-card p {
+      margin: 0;
+      color: #9fb0c4;
+      font-size: 13px;
+      font-weight: 750;
+      line-height: 1.4;
+    }
+
+    .alert-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .alert-meta span {
+      min-height: 24px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 8px;
+      border-radius: 999px;
+      color: #cbd7e8;
+      background: rgba(148, 163, 184, .12);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .alert-actions {
+      display: grid;
+      gap: 8px;
+      align-content: center;
+      min-width: 130px;
+    }
+
+    .alerts-workspace {
+      display: none;
+      min-height: 0;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(13, 23, 38, .9);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .content.alerts-mode .alerts-workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .content.map-mode .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      grid-template-rows: minmax(620px, 1fr);
+    }
+
+    .content.map-mode .map-panel {
+      grid-column: 1;
+      grid-row: 1;
+      min-height: 620px;
+    }
+
+    .content.map-mode .details-panel {
+      grid-column: 2;
+      grid-row: 1;
+      display: block;
+    }
+
+    .content.map-mode .jobs-panel,
+    .content.map-mode .resource-panel {
+      display: none;
+    }
+
+    .content.jobs-mode .dashboard-grid,
+    .content.resources-mode .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(420px, auto);
+    }
+
+    .content.jobs-mode .map-panel,
+    .content.jobs-mode .details-panel,
+    .content.jobs-mode .resource-panel,
+    .content.resources-mode .map-panel,
+    .content.resources-mode .details-panel,
+    .content.resources-mode .jobs-panel {
+      display: none;
+    }
+
+    .content.jobs-mode .jobs-panel {
+      grid-column: 1;
+      grid-row: 1;
+      display: flex;
+      min-height: 560px;
+    }
+
+    .content.resources-mode .resource-panel {
+      grid-column: 1;
+      grid-row: 1;
+      display: block;
+      min-height: 560px;
+    }
+
+    .content.resources-mode .resource-panel .panel-title {
+      font-size: 18px;
+      margin-bottom: 18px;
+    }
+
+    .content.resources-mode .resource-row {
+      margin: 24px 0;
+      font-size: 16px;
+    }
+
+    .alerts-workspace-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .alerts-workspace-head h2 {
+      margin: 0 0 4px;
+      font-size: 22px;
+    }
+
+    .alerts-workspace-head p {
+      margin: 0;
+      color: #9fb0c4;
+      font-weight: 750;
+    }
+
+    .alerts-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .alerts-summary span {
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 10px;
+      border-radius: 999px;
+      color: #dbe7f6;
+      background: rgba(148, 163, 184, .12);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .alerts-workspace .alert-list {
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(680px, 1fr) 340px;
+      grid-template-rows: minmax(500px, 1.35fr) minmax(260px, .9fr);
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .map-panel,
+    .jobs-panel,
+    .details-panel,
+    .resource-panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(13, 23, 38, .9);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .map-panel {
+      position: relative;
+      grid-column: 1;
+      grid-row: 1;
+      min-height: 430px;
+    }
+
+    .map-art {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      transform: scale(var(--map-scale, 1));
+      transform-origin: center;
+      transition: transform .22s ease;
+      background:
+        linear-gradient(115deg, rgba(10, 26, 43, .65) 0 21%, rgba(36, 118, 73, .34) 21% 24%, rgba(9, 38, 55, .62) 24% 52%, rgba(64, 104, 78, .36) 52% 100%),
+        radial-gradient(circle at 35% 22%, rgba(245, 158, 11, .38), transparent 10%),
+        radial-gradient(circle at 42% 29%, rgba(239, 68, 68, .42), transparent 7%),
+        radial-gradient(circle at 52% 64%, rgba(34, 197, 94, .18), transparent 18%),
+        #0b1f28;
+    }
+
+    .map-art::before {
+      content: "";
+      position: absolute;
+      inset: -12% -20%;
+      background:
+        repeating-linear-gradient(34deg, transparent 0 44px, rgba(255, 255, 255, .05) 45px 47px, transparent 48px 88px),
+        repeating-linear-gradient(102deg, transparent 0 68px, rgba(255, 255, 255, .04) 69px 71px, transparent 72px 124px);
+      opacity: .55;
+      transform: rotate(-4deg);
+    }
+
+    .storm-band {
+      position: absolute;
+      left: 24%;
+      top: -16%;
+      width: 230px;
+      height: 780px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(239, 68, 68, .08), rgba(255, 95, 95, .36), rgba(239, 68, 68, .1));
+      transform: rotate(18deg);
+      box-shadow: 0 0 80px rgba(239, 68, 68, .16);
+    }
+
+    .storm-band::after {
+      content: "";
+      position: absolute;
+      inset: 28px 105px 30px 105px;
+      border-left: 3px dashed rgba(255, 97, 97, .9);
+    }
+
+    .storm-eye {
+      position: absolute;
+      left: 35%;
+      top: 68%;
+      width: 54px;
+      height: 54px;
+      border: 8px solid #ff4c3e;
+      border-right-color: transparent;
+      border-radius: 999px;
+      transform: rotate(-35deg);
+      filter: drop-shadow(0 0 18px rgba(255, 70, 55, .42));
+    }
+
+    .road {
+      position: absolute;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(210, 220, 230, .25);
+      transform-origin: left;
+    }
+
+    .road.one { width: 45%; left: 41%; top: 51%; transform: rotate(-20deg); }
+    .road.two { width: 38%; left: 47%; top: 36%; transform: rotate(12deg); }
+    .road.three { width: 29%; left: 55%; top: 70%; transform: rotate(6deg); }
+    .road.four { width: 28%; left: 36%; top: 25%; transform: rotate(42deg); }
+
+    .place {
+      position: absolute;
+      color: rgba(238, 244, 255, .84);
+      font-size: clamp(14px, 1.2vw, 20px);
+      font-weight: 800;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, .8);
+      pointer-events: none;
+    }
+
+    .place.tampa { left: 48%; top: 16%; }
+    .place.stpete { left: 43%; top: 31%; }
+    .place.sarasota { left: 41%; top: 45%; }
+    .place.lakeland { left: 66%; top: 18%; }
+    .place.ftmyers { left: 58%; top: 73%; }
+    .place.port { left: 48%; top: 59%; }
+
+    .marker {
+      --marker: var(--red);
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px 999px 999px 3px;
+      color: #fff;
+      background: var(--marker);
+      border: 3px solid rgba(255, 255, 255, .28);
+      transform: rotate(-45deg);
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--marker) 16%, transparent), 0 10px 18px rgba(0, 0, 0, .35);
+      cursor: pointer;
+      transition: opacity .18s ease, transform .18s ease, filter .18s ease;
+    }
+
+    .marker:hover,
+    .marker.active {
+      filter: brightness(1.14);
+      transform: rotate(-45deg) scale(1.16);
+      z-index: 4;
+    }
+
+    .map-hidden {
+      display: none !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .marker span {
+      display: block;
+      transform: rotate(45deg);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .marker.green { --marker: var(--green); }
+    .marker.blue { --marker: var(--blue); }
+    .marker.orange { --marker: var(--orange); }
+    .marker.purple { --marker: var(--purple); }
+    .marker.dim { --marker: #64748b; }
+
+    .vehicle-tag {
+      position: absolute;
+      min-width: 86px;
+      padding: 10px 12px;
+      border-radius: 7px;
+      color: #eaf3ff;
+      background: rgba(13, 23, 38, .86);
+      border: 1px solid rgba(45, 140, 255, .38);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .35);
+      font-size: 12px;
+      font-weight: 850;
+      text-align: center;
+      transition: opacity .18s ease, transform .18s ease;
+    }
+
+    .vehicle-tag.green { border-color: rgba(34, 197, 94, .55); }
+    .vehicle-tag.orange { border-color: rgba(245, 158, 11, .65); color: #ffbf65; }
+    .vehicle-tag small {
+      display: block;
+      color: #9fb0c4;
+      margin-top: 4px;
+    }
+
+    .layers {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      width: 198px;
+      max-width: calc(100% - 80px);
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, .18);
+      background: rgba(9, 18, 31, .9);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+      z-index: 5;
+    }
+
+    .layers.collapsed {
+      width: 172px;
+      padding-bottom: 12px;
+    }
+
+    .layers.collapsed .layer {
+      display: none;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 14px;
+      font-size: 13px;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      font-weight: 900;
+    }
+
+    .layer-toggle-btn {
+      width: 28px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 6px;
+      color: #cfe0f6;
+      background: transparent;
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease;
+    }
+
+    .layer-toggle-btn:hover {
+      background: rgba(148, 163, 184, .16);
+    }
+
+    .layers.collapsed .layer-toggle-btn {
+      transform: rotate(-90deg);
+    }
+
+    .layer {
+      display: grid;
+      grid-template-columns: 18px minmax(0, 1fr) 36px;
+      align-items: center;
+      gap: 9px;
+      min-height: 34px;
+      color: #c9d5e4;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .checkbox {
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      border: 1px solid #718099;
+      display: grid;
+      place-items: center;
+      color: #dbeafe;
+      font-size: 10px;
+    }
+
+    .layer input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .layer input:checked + .checkbox {
+      border-color: #93c5fd;
+      background: rgba(59, 130, 246, .18);
+    }
+
+    .toggle {
+      position: relative;
+      width: 34px;
+      height: 18px;
+      border-radius: 999px;
+      background: #26364d;
+      transition: background .18s ease;
+    }
+
+    .toggle::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      right: 2px;
+      top: 2px;
+      border-radius: 999px;
+      background: #60a5fa;
+      box-shadow: 0 0 12px rgba(96, 165, 250, .8);
+      transition: transform .18s ease, background .18s ease;
+    }
+
+    .layer input:not(:checked) + .checkbox {
+      color: transparent;
+    }
+
+    .layer input:not(:checked) ~ .toggle {
+      background: #1a2536;
+    }
+
+    .layer input:not(:checked) ~ .toggle::after {
+      transform: translateX(-16px);
+      background: #64748b;
+      box-shadow: none;
+    }
+
+    .legend {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: rgba(5, 12, 22, .86);
+      border: 1px solid rgba(148, 163, 184, .18);
+      z-index: 5;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #c1cde0;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border: 3px solid var(--red);
+      border-radius: 999px;
+    }
+
+    .legend-dot.orange { border-color: var(--orange); }
+    .legend-dot.green { border-color: var(--green); }
+    .legend-dot.blue { border-color: var(--blue); }
+    .legend-dot.gray { border-color: #94a3b8; }
+
+    .zoom {
+      position: absolute;
+      top: 16px;
+      right: 14px;
+      display: grid;
+      gap: 8px;
+      z-index: 5;
+    }
+
+    .map-btn {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(148, 163, 184, .2);
+      border-radius: 7px;
+      color: #d9e4f5;
+      background: rgba(9, 18, 31, .88);
+      font-size: 22px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .details-panel {
+      grid-column: 2;
+      grid-row: 1;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .details-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: start;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .details-head h2 {
+      margin: 0 0 5px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .details-head p {
+      margin: 0;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .status-pill {
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 8px;
+      border-radius: 6px;
+      color: white;
+      background: var(--red);
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .detail-section {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .detail-section h3 {
+      margin: 0 0 12px;
+      color: #e5edf8;
+      font-size: 14px;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      margin: 9px 0;
+      color: #9fb0c4;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .kv strong {
+      color: #eef4fb;
+      font-weight: 900;
+      text-align: right;
+    }
+
+    .progress {
+      width: 118px;
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #203047;
+    }
+
+    .progress > span {
+      display: block;
+      height: 100%;
+      width: var(--value);
+      background: linear-gradient(90deg, var(--green), #facc15, var(--red));
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .action-btn {
+      height: 38px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, .26);
+      color: #d6e1f0;
+      background: rgba(15, 23, 42, .55);
+      font-weight: 850;
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+
+    .action-btn:hover,
+    .filter-btn:hover,
+    .map-btn:hover,
+    .nav-item:hover {
+      border-color: rgba(147, 197, 253, .42);
+      background: rgba(30, 41, 59, .75);
+    }
+
+    .action-btn:active,
+    .filter-btn:active,
+    .map-btn:active {
+      transform: scale(.98);
+    }
+
+    .action-btn.green {
+      border-color: rgba(34, 197, 94, .3);
+      background: rgba(34, 197, 94, .24);
+    }
+
+    .jobs-panel {
+      grid-column: 1;
+      grid-row: 2;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 16px;
+      overflow-x: auto;
+    }
+
+    .jobs-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .jobs-head h2 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: .01em;
+    }
+
+    .jobs-title-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .job-tabs,
+    .job-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .job-tabs {
+      justify-content: flex-start;
+      min-width: 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .job-controls {
+      justify-content: flex-end;
+      position: relative;
+      flex-wrap: nowrap;
+    }
+
+    .tab {
+      height: 32px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 7px;
+      color: #aab7ca;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    .tab.active {
+      color: #dff8e9;
+      background: rgba(34, 197, 94, .18);
+      box-shadow: inset 0 -2px 0 var(--green);
+    }
+
+    .filter-btn {
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid rgba(148, 163, 184, .23);
+      border-radius: 7px;
+      color: #d7e1ee;
+      background: rgba(15, 23, 42, .64);
+      font-size: 12px;
+      font-weight: 850;
+      cursor: pointer;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+      white-space: nowrap;
+    }
+
+    .filter-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 116px;
+      z-index: 12;
+      width: 280px;
+      display: none;
+      padding: 14px;
+      border: 1px solid rgba(148, 163, 184, .24);
+      border-radius: 8px;
+      background: #0b1525;
+      box-shadow: var(--shadow);
+    }
+
+    .filter-popover.open {
+      display: block;
+    }
+
+    .filter-popover h3 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .filter-option {
+      width: 100%;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      padding: 0 10px;
+      border: 1px solid rgba(148, 163, 184, .18);
+      border-radius: 7px;
+      color: #dbe7f6;
+      background: rgba(15, 23, 42, .62);
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    .filter-option.active {
+      border-color: rgba(34, 197, 94, .48);
+      background: rgba(34, 197, 94, .18);
+      box-shadow: inset 3px 0 0 var(--green);
+    }
+
+    .filter-option span {
+      color: #9fb0c4;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .jobs-table {
+      width: 100%;
+      min-width: 1160px;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 13px;
+    }
+
+    .jobs-table th {
+      padding: 11px 10px;
+      color: #8797ad;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      font-size: 11px;
+      text-align: left;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      white-space: nowrap;
+    }
+
+    .jobs-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, .1);
+      color: #d4deeb;
+      vertical-align: middle;
+      font-weight: 750;
+    }
+
+    .jobs-table th:nth-child(2),
+    .jobs-table td:nth-child(2) {
+      width: 260px;
+    }
+
+    .jobs-table td:nth-child(2) strong,
+    .jobs-table td:nth-child(2) .muted {
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+
+    .jobs-table tbody tr {
+      cursor: pointer;
+      transition: background .16s ease;
+    }
+
+    .jobs-table tbody tr:hover,
+    .jobs-table tbody tr.active-row {
+      background: rgba(45, 140, 255, .1);
+    }
+
+    .jobs-table tbody tr.empty-row {
+      cursor: default;
+      background: transparent;
+    }
+
+    .jobs-table tbody tr.empty-row td {
+      padding: 22px 10px;
+      color: #9fb0c4;
+      text-align: center;
+      font-weight: 850;
+    }
+
+    .jobs-table strong {
+      display: block;
+      color: #eef5fb;
+      margin-bottom: 3px;
+      font-weight: 900;
+    }
+
+    .muted {
+      color: #8da0b8;
+      font-size: 12px;
+    }
+
+    .priority {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .rank {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      color: white;
+      background: var(--red);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .rank.high { background: #d97706; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      padding: 0 8px;
+      border-radius: 6px;
+      color: #fff;
+      background: var(--red);
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .tag.high { background: #b45309; }
+    .tag.blue { background: #1565d8; }
+    .tag.green { background: #16883b; }
+    .tag.orange { background: #b45309; }
+    .tag.gray { background: #64748b; }
+
+    .risk-bar {
+      width: 72px;
+      height: 7px;
+      margin-top: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #203047;
+    }
+
+    .risk-bar span {
+      display: block;
+      width: var(--risk);
+      height: 100%;
+      background: var(--risk-color, var(--red));
+    }
+
+    .resource-panel {
+      display: block;
+      grid-column: 2;
+      grid-row: 2;
+      padding: 16px;
+    }
+
+    .resource-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      margin: 15px 0;
+    }
+
+    .resource-row strong {
+      display: block;
+      color: #cbd7e8;
+      font-size: 13px;
+      margin-bottom: 7px;
+    }
+
+    .resource-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #213049;
+      overflow: hidden;
+    }
+
+    .resource-track span {
+      display: block;
+      width: var(--fill);
+      height: 100%;
+      background: var(--fill-color);
+    }
+
+    .footer-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 8px;
+      color: #708198;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 20;
+      max-width: min(360px, calc(100vw - 32px));
+      padding: 13px 15px;
+      border: 1px solid rgba(96, 165, 250, .38);
+      border-radius: 8px;
+      color: #eaf3ff;
+      background: rgba(9, 18, 31, .94);
+      box-shadow: var(--shadow);
+      font-weight: 800;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity .18s ease, transform .18s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(2, 6, 14, .68);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: min(720px, 100%);
+      max-height: min(760px, calc(100vh - 48px));
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(148, 163, 184, .24);
+      border-radius: 8px;
+      color: var(--text);
+      background: #0c1626;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, .55);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 40px;
+      gap: 12px;
+      align-items: start;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(15, 23, 42, .72);
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+
+    .modal-head p {
+      margin: 5px 0 0;
+      color: #9fb0c4;
+      font-weight: 750;
+    }
+
+    .modal-close {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(148, 163, 184, .24);
+      border-radius: 7px;
+      color: #dbe7f6;
+      background: rgba(15, 23, 42, .75);
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 18px 20px 20px;
+      overflow-y: auto;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 12px;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: 14px;
+      padding: 14px;
+      border: 1px solid rgba(148, 163, 184, .16);
+      border-radius: 8px;
+      background: rgba(15, 23, 42, .55);
+    }
+
+    .timeline-time {
+      color: #93c5fd;
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .timeline-item strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .timeline-item span {
+      color: #9fb0c4;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .send-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .send-card {
+      padding: 14px;
+      border: 1px solid rgba(148, 163, 184, .16);
+      border-radius: 8px;
+      background: rgba(15, 23, 42, .55);
+    }
+
+    .send-card h3 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .recipient {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 36px;
+      color: #cfd9e8;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .recipient input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--green);
+    }
+
+    .message-box {
+      width: 100%;
+      min-height: 116px;
+      resize: vertical;
+      padding: 12px;
+      border: 1px solid rgba(148, 163, 184, .22);
+      border-radius: 8px;
+      color: #eaf3ff;
+      background: rgba(2, 6, 14, .35);
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 700px) {
+      .send-grid,
+      .timeline-item {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    @media (max-width: 1340px) {
+      .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .dashboard-grid {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 560px auto auto auto;
+      }
+      .map-panel { grid-column: 1; grid-row: 1; }
+      .details-panel {
+        grid-column: 1;
+        grid-row: 3;
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 0 18px;
+      }
+      .jobs-panel { grid-column: 1; grid-row: 2; }
+      .resource-panel { grid-column: 1; grid-row: 4; }
+    }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        padding: 18px;
+      }
+      .storm-card,
+      .copyright { display: none; }
+      .brand { margin: 0; }
+      .nav-section { margin: 16px 0 0; }
+      .nav-title { display: none; }
+      .nav-item {
+        width: auto;
+        min-width: 142px;
+        display: inline-flex;
+        margin: 4px;
+      }
+      .topbar { grid-template-columns: 1fr; }
+      .top-meta { justify-content: flex-start; flex-wrap: wrap; }
+      .content { padding: 14px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .details-panel { display: block; grid-row: 3; }
+    }
+
+    @media (max-width: 700px) {
+      .metrics { grid-template-columns: 1fr; }
+      .dashboard-grid { grid-template-rows: 540px auto auto; }
+      .map-panel { min-height: 540px; }
+      .layers {
+        width: auto;
+        right: 62px;
+      }
+      .legend { display: none; }
+      .jobs-panel { overflow-x: auto; }
+      .jobs-table { min-width: 760px; }
+      .jobs-head { grid-template-columns: 1fr; }
+      .jobs-title-row { flex-wrap: wrap; }
+      .job-tabs,
+      .job-controls { justify-content: flex-start; }
+      .filter-popover { left: 0; right: auto; }
+      .user { min-width: 0; }
+      .top-meta { gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Storm command navigation">
+      <div class="brand"><span class="logo">FP</span><span>FleetPanda</span></div>
+
+      <nav>
+        <section class="nav-section">
+          <h2 class="nav-title">Command Center</h2>
+          <button class="nav-item active" data-nav="home">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg></span>
+            Home
+          </button>
+          <button class="nav-item" data-nav="map">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18"/><path d="M12 3a15 15 0 0 0 0 18"/></svg></span>
+            Live Map
+          </button>
+          <button class="nav-item" data-nav="jobs">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg></span>
+            Job Queue <span class="badge" id="navJobCount">0</span>
+          </button>
+          <button class="nav-item" data-nav="resources">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M12 12v2"/></svg></span>
+            Resources
+          </button>
+          <button class="nav-item">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-8 0v2"/><circle cx="12" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+            Customers
+          </button>
+        </section>
+
+        <section class="nav-section">
+          <h2 class="nav-title">Operations</h2>
+          <button class="nav-item" data-nav="alerts">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M10.3 21a2 2 0 0 0 3.4 0"/><path d="M18 8A6 6 0 0 0 6 8c0 7-3 7-3 9h18c0-2-3-2-3-9"/></svg></span>
+            Alerts <span class="badge" id="navAlertCount">0</span>
+          </button>
+          <button class="nav-item">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg></span>
+            Reports
+          </button>
+        </section>
+
+        <section class="nav-section">
+          <h2 class="nav-title">Admin</h2>
+          <button class="nav-item">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.65 1.65 0 0 0 15 19.4a1.65 1.65 0 0 0-1 .6 1.65 1.65 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-.4-1.1 1.65 1.65 0 0 0-1-.6 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-.6-1 1.65 1.65 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.1-.4 1.65 1.65 0 0 0 .6-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-.6 1.65 1.65 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 .4 1.1 1.65 1.65 0 0 0 1 .6 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.2.4.2.8 0 1.2a1.65 1.65 0 0 0 .6 1 1.65 1.65 0 0 0 1.1.4H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.1.4 1.65 1.65 0 0 0-.4 1Z"/></svg></span>
+            Storm Settings
+          </button>
+        </section>
+      </nav>
+
+      <div class="storm-card">
+        <small>Storm Workspace</small>
+        <div class="storm-select">Hurricane Milton <span>Oct 7 - Oct 15, 2024</span></div>
+        <button class="manage">Manage Storm</button>
+      </div>
+      <div class="copyright">&copy; 2024 Fleet Panda, Inc.</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="title-row">
+            <h1>Storm Command Center</h1>
+            <span class="pill">Active Storm</span>
+            <strong>Hurricane Milton</strong>
+            <span class="subhead">Category 4 &bull; Florida</span>
+          </div>
+          <p class="subhead">Emergency Response Operations &bull; Landfall: 24 hrs ago &bull; Tampa, FL Region</p>
+        </div>
+        <div class="top-meta">
+          <span>Last Updated: 10:24 AM EST</span>
+          <span class="live"><span class="dot"></span>Live</span>
+          <span class="bell" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M10.3 21a2 2 0 0 0 3.4 0"/><path d="M18 8A6 6 0 0 0 6 8c0 7-3 7-3 9h18c0-2-3-2-3-9"/></svg><span class="badge" id="topAlertCount">0</span></span>
+          <span class="user"><span class="avatar">AC</span><span><strong>Amy Curry</strong><span>Operations Director</span></span></span>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="metrics" aria-label="Storm operation metrics">
+          <article class="metric">
+            <div class="metric-icon"><svg viewBox="0 0 24 24"><path d="M4 7h16v10H4z"/><path d="M8 7V5h8v2"/><path d="M9 17v2h6v-2"/></svg></div>
+            <div><div class="metric-title">Impacted Sites</div><div class="metric-value">842 <span class="delta">+23</span></div><div class="metric-foot">+12% vs last 6h</div></div>
+          </article>
+          <article class="metric red">
+            <div class="metric-icon red"><svg viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M5 20h14"/><path d="M6 20c.5-5 3-8 6-8s5.5 3 6 8"/><path d="M8 12 5 9"/><path d="m16 12 3-3"/></svg></div>
+            <div><div class="metric-title">Critical Sites</div><div class="metric-value">127 <span class="delta bad">+8</span></div><div class="metric-foot">Fuel-out &lt; 3 hrs</div></div>
+          </article>
+          <article class="metric">
+            <div class="metric-icon green"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></div>
+            <div><div class="metric-title">Trucks Active</div><div class="metric-value">63 / 75</div><div class="metric-foot">84% Utilization</div></div>
+          </article>
+          <article class="metric">
+            <div class="metric-icon green"><svg viewBox="0 0 24 24"><path d="M4 17V7h16v10"/><path d="M8 17v3"/><path d="M16 17v3"/><path d="M7 11h10"/></svg></div>
+            <div><div class="metric-title">Vendors Active</div><div class="metric-value">11 <span class="delta">+2</span></div><div class="metric-foot">Across 3 Regions</div></div>
+          </article>
+          <article class="metric">
+            <div class="metric-icon orange"><svg viewBox="0 0 24 24"><path d="M5 7h14v10H5z"/><path d="M9 11h6"/><path d="M9 14h4"/><path d="M7 17v3"/><path d="M17 17v3"/></svg></div>
+            <div><div class="metric-title">Jobs Overdue</div><div class="metric-value" style="color: var(--red)">76 <span class="delta bad">+5</span></div><div class="metric-foot">Needs Attention</div></div>
+          </article>
+          <article class="metric">
+            <div class="metric-icon green"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <div><div class="metric-title">Sites Restored</div><div class="metric-value">38 <span class="delta">+7</span></div><div class="metric-foot">vs last 6h</div></div>
+          </article>
+        </div>
+
+        <div class="alerts-ribbon" aria-label="Priority alerts">
+          <span class="ribbon-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg> Alerts</span>
+          <button class="alert-chip" data-alert-id="fuel-risk">38 Sites at Risk of Fuel-Out &lt; 2 hrs</button>
+          <button class="alert-chip" data-alert-id="truck-delay">Truck V-12 Delayed 45 min &bull; Traffic</button>
+          <button class="alert-chip" data-alert-id="frac-low">Frac Tank East Low &bull; 15%</button>
+          <button class="alert-chip" data-alert-id="new-outages">12 New Outages Reported</button>
+          <button class="view-all" data-action="alerts">View All Alerts &rsaquo;</button>
+        </div>
+
+        <section class="dashboard-grid">
+          <article class="map-panel" aria-label="Live storm response map">
+            <div class="map-art">
+              <div class="storm-band" data-layer="storm"><div class="storm-eye"></div></div>
+              <span class="road one" data-layer="roads"></span><span class="road two" data-layer="roads"></span><span class="road three" data-layer="roads"></span><span class="road four" data-layer="roads"></span>
+              <span class="place tampa">Tampa</span><span class="place stpete">Saint Petersburg</span><span class="place sarasota">Sarasota</span><span class="place lakeland">Lakeland</span><span class="place port">Port Charlotte</span><span class="place ftmyers">Fort Myers</span>
+
+              <button class="marker" style="left:51%;top:22%" data-layer="customer" data-site="Walmart Store #1234"><span>!</span></button>
+              <button class="marker" style="left:59%;top:18%" data-layer="customer" data-site="Walmart DC #6084"><span>!</span></button>
+              <button class="marker green" style="left:69%;top:36%" data-layer="customer" data-site="Plant City Depot"><span>&#10003;</span></button>
+              <button class="marker orange" style="left:48%;top:57%" data-layer="customer" data-site="Bank of America #114"><span>2</span></button>
+              <button class="marker blue" style="left:58%;top:41%" data-layer="trucks" data-site="Assigned Truck FP-23"><span>&#9635;</span></button>
+              <button class="marker purple" style="left:76%;top:48%" data-layer="hotels" data-site="Hotel Sleeper Site"><span>H</span></button>
+              <button class="marker" style="left:80%;top:68%" data-layer="customer" data-site="Walmart Store #3345"><span>!</span></button>
+              <button class="marker green" style="left:86%;top:66%" data-layer="customer" data-site="Power Restored"><span>&#10003;</span></button>
+              <button class="marker orange" style="left:64%;top:69%" data-layer="frac" data-site="Frac Tank FT-01"><span>15</span></button>
+              <button class="marker blue" style="left:38%;top:45%" data-layer="trucks" data-site="Truck FP-18"><span>&#9635;</span></button>
+              <button class="marker dim" style="left:36%;top:18%" data-layer="customer" data-site="Inactive site"><span>&bull;</span></button>
+              <button class="marker green" style="left:90%;top:28%" data-layer="customer" data-site="Generator Running"><span>&#10003;</span></button>
+
+              <div class="vehicle-tag" data-layer="trucks" style="left:61%;top:31%">FP-23<small>John D. &bull; 34 min ETA</small></div>
+              <div class="vehicle-tag green" data-layer="vendor" style="left:72%;top:47%">V-12<small>Ana M. &bull; Refueling</small></div>
+              <div class="vehicle-tag orange" data-layer="frac" style="left:63%;top:59%">FT-01<small>15% Fuel</small></div>
+            </div>
+
+            <div class="layers">
+              <h2 class="panel-title">Map Layers <button class="layer-toggle-btn" type="button" aria-label="Collapse map layers" aria-expanded="true">&#8964;</button></h2>
+              <label class="layer"><input type="checkbox" data-layer-toggle="customer" checked><span class="checkbox">&#10003;</span><span>Customer Sites</span><span class="toggle"></span></label>
+              <label class="layer"><input type="checkbox" data-layer-toggle="trucks" checked><span class="checkbox">&#10003;</span><span>Trucks</span><span class="toggle"></span></label>
+              <label class="layer"><input type="checkbox" data-layer-toggle="vendor" checked><span class="checkbox">&#10003;</span><span>Vendor Trucks</span><span class="toggle"></span></label>
+              <label class="layer"><input type="checkbox" data-layer-toggle="frac" checked><span class="checkbox">&#10003;</span><span>Frac Tanks</span><span class="toggle"></span></label>
+              <label class="layer"><input type="checkbox" data-layer-toggle="hotels" checked><span class="checkbox">&#10003;</span><span>Hotels / Sleepers</span><span class="toggle"></span></label>
+              <label class="layer"><input type="checkbox" data-layer-toggle="roads" checked><span class="checkbox">&#10003;</span><span>Road Closures</span><span class="toggle"></span></label>
+              <label class="layer"><input type="checkbox" data-layer-toggle="storm" checked><span class="checkbox">&#10003;</span><span>Storm Path</span><span class="toggle"></span></label>
+            </div>
+
+            <div class="zoom" aria-label="Map controls">
+              <button class="map-btn" aria-label="Zoom in">+</button>
+              <button class="map-btn" aria-label="Zoom out">&minus;</button>
+              <button class="map-btn" aria-label="Center map"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4"/><path d="M12 18v4"/><path d="M2 12h4"/><path d="M18 12h4"/></svg></button>
+              <button class="map-btn" aria-label="Map layers"><svg viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg></button>
+            </div>
+
+            <div class="legend">
+              <span class="legend-item"><span class="legend-dot"></span>No Power</span>
+              <span class="legend-item"><span class="legend-dot orange"></span>On Generator</span>
+              <span class="legend-item"><span class="legend-dot green"></span>Power Restored</span>
+              <span class="legend-item"><span class="legend-dot blue"></span>Assigned / En Route</span>
+              <span class="legend-item"><span class="legend-dot gray"></span>Inactive</span>
+            </div>
+          </article>
+
+          <aside class="details-panel" aria-label="Selected site details">
+            <div class="details-head">
+              <div><h2 id="detailTitle">Walmart Store #1234</h2><p id="detailLocation">Tampa, FL 33607 &bull; Retail Store</p></div>
+              <span class="status-pill" id="detailPriority">Critical</span>
+            </div>
+
+            <section class="detail-section">
+              <h3>Power Status</h3>
+              <div class="kv"><span>Status</span><strong id="detailPower" style="color: var(--red)">No Power</strong></div>
+              <div class="kv"><span>Since</span><strong id="detailSince">Oct 8, 01:23 AM</strong></div>
+            </section>
+
+            <section class="detail-section">
+              <h3>Generator</h3>
+              <div class="kv"><span>Generators</span><strong id="detailGenerators" style="color: var(--green)">2 Active</strong></div>
+              <div class="kv"><span>Capacity</span><strong id="detailCapacity">1,000 kW Total</strong></div>
+              <div class="kv"><span>Fuel Level</span><strong style="display:flex;align-items:center;gap:10px"><span class="progress" id="detailFuelBar" style="--value:28%"><span></span></span><span id="detailFuel">28%</span></strong></div>
+              <div class="kv"><span>Est. Runtime</span><strong id="detailRuntime">2h 15m</strong></div>
+              <div class="kv"><span>Next Refill Due</span><strong id="detailRefill">Today, 11:30 AM</strong></div>
+            </section>
+
+            <section class="detail-section">
+              <h3>Assigned Truck</h3>
+              <div class="kv"><span>Unit</span><strong id="detailUnit">FP-23</strong></div>
+              <div class="kv"><span>Driver</span><strong id="detailDriver">John Davis</strong></div>
+              <div class="kv"><span>Status</span><strong><span class="tag blue" id="detailTruckStatus">En Route</span></strong></div>
+              <div class="kv"><span>ETA</span><strong id="detailEta">10:45 AM &bull; 34 min</strong></div>
+            </section>
+
+            <section class="detail-section">
+              <h3>Last Service</h3>
+              <div class="kv"><span>Time</span><strong id="detailService">Oct 8, 12:15 AM</strong></div>
+              <div class="kv"><span>Diesel</span><strong id="detailDiesel">32.4k Gal</strong></div>
+              <p class="muted" id="detailNotes">Priority site due to pharmacy and grocery operations.</p>
+              <div class="actions">
+                <button class="action-btn" data-action="history">View Service History</button>
+                <button class="action-btn green" data-action="update">Send Status Update</button>
+              </div>
+            </section>
+          </aside>
+
+          <article class="jobs-panel" aria-label="Job queue">
+            <div class="jobs-head">
+              <div class="jobs-title-row">
+                <h2>Job Queue</h2>
+                <div class="job-tabs">
+                  <button class="tab active" data-filter="all">All <span class="muted" data-count="all">0</span></button>
+                  <button class="tab" data-filter="unassigned">Unassigned <span class="badge" style="display:inline-grid;margin-left:6px" data-count="unassigned">0</span></button>
+                  <button class="tab" data-filter="progress">In Progress <span class="muted" data-count="progress">0</span></button>
+                  <button class="tab" data-filter="delayed">Delayed <span class="muted" data-count="delayed">0</span></button>
+                  <button class="tab" data-filter="completed">Completed <span class="muted" data-count="completed">0</span></button>
+                </div>
+              </div>
+              <div class="job-controls">
+                <button class="filter-btn" data-action="filter" aria-expanded="false">Filters</button>
+                <button class="filter-btn" data-action="sort">Sort: Priority</button>
+                <button class="filter-btn" data-action="new-job" style="background:rgba(34,197,94,.24);border-color:rgba(34,197,94,.35)">+ New Job</button>
+                <div class="filter-popover" id="jobFilterCard">
+                  <h3>Filter By Priority</h3>
+                  <button class="filter-option active" data-priority-filter="all">All Priorities <span data-filter-count="all">0</span></button>
+                  <button class="filter-option" data-priority-filter="critical">Critical <span data-filter-count="critical">0</span></button>
+                  <button class="filter-option" data-priority-filter="high">High <span data-filter-count="high">0</span></button>
+                  <button class="filter-option" data-priority-filter="medium">Medium <span data-filter-count="medium">0</span></button>
+                </div>
+              </div>
+            </div>
+            <table class="jobs-table">
+              <thead>
+                <tr>
+                  <th style="width:150px">Priority</th>
+                  <th style="width:260px">Site / Customer</th>
+                  <th style="width:150px">Status</th>
+                  <th style="width:150px">Fuel-Out Risk</th>
+                  <th style="width:160px">Assigned To</th>
+                  <th style="width:120px">ETA</th>
+                  <th style="width:100px">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-status="unassigned" data-site="Walmart Store #2021" data-priority="critical" data-priority-rank="1" data-risk="60">
+                  <td><span class="priority"><span class="rank">1</span><span class="tag">Critical</span></span></td>
+                  <td><strong>Walmart Store #2021</strong><span class="muted">Tampa, FL</span></td>
+                  <td><span class="tag">Unassigned</span></td>
+                  <td>&lt; 1 hr<div class="risk-bar" style="--risk:72%;--risk-color:var(--red)"><span></span></div></td>
+                  <td>&mdash;</td>
+                  <td>&mdash;</td>
+                  <td><button class="filter-btn" data-action="assign">Assign</button></td>
+                </tr>
+                <tr data-status="progress" data-site="Walmart DC #6084" data-priority="critical" data-priority-rank="1" data-risk="83">
+                  <td><span class="priority"><span class="rank">1</span><span class="tag">Critical</span></span></td>
+                  <td><strong>Walmart DC #6084</strong><span class="muted">Lakeland, FL</span></td>
+                  <td><span class="tag blue">En Route</span></td>
+                  <td>1h 23m<div class="risk-bar" style="--risk:55%;--risk-color:var(--orange)"><span></span></div></td>
+                  <td><strong>V-15</strong><span class="muted">Carlos R.</span></td>
+                  <td>10:50 AM<span class="muted">32 min</span></td>
+                  <td><button class="filter-btn" data-action="view">View</button></td>
+                </tr>
+                <tr data-status="progress" data-site="Bank of America #114" data-priority="high" data-priority-rank="2" data-risk="130">
+                  <td><span class="priority"><span class="rank high">2</span><span class="tag high">High</span></span></td>
+                  <td><strong>Bank of America #114</strong><span class="muted">St. Petersburg, FL</span></td>
+                  <td><span class="tag green">In Progress</span></td>
+                  <td>2h 10m<div class="risk-bar" style="--risk:48%;--risk-color:var(--orange)"><span></span></div></td>
+                  <td><strong>FP-18</strong><span class="muted">Sarah K.</span></td>
+                  <td>&mdash;</td>
+                  <td><button class="filter-btn" data-action="view">View</button></td>
+                </tr>
+                <tr data-status="delayed" data-site="Walmart Store #3345" data-priority="high" data-priority-rank="2" data-risk="110">
+                  <td><span class="priority"><span class="rank high">2</span><span class="tag high">High</span></span></td>
+                  <td><strong>Walmart Store #3345</strong><span class="muted">Sarasota, FL</span></td>
+                  <td><span class="tag orange">Delayed</span><span class="muted">Traffic</span></td>
+                  <td>1h 50m<div class="risk-bar" style="--risk:51%;--risk-color:#fbbf24"><span></span></div></td>
+                  <td><strong>V-09</strong><span class="muted">Mike T.</span></td>
+                  <td>11:20 AM<span class="muted">1h 2m</span></td>
+                  <td><button class="filter-btn" data-action="view">View</button></td>
+                </tr>
+                <tr class="empty-row" hidden>
+                  <td colspan="7">No jobs match the current queue view.</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="footer-line"><span>Last Updated: Oct 10, 2024 &bull; 08:15 AM</span><span>Auto-refresh: 30s <span style="color:var(--green)">&#9679;</span></span></div>
+          </article>
+
+          <article class="resource-panel" aria-label="Resource snapshot">
+            <h2 class="panel-title">Resource Snapshot <span>View All</span></h2>
+            <div class="resource-row"><div><strong>Company Trucks</strong><div class="resource-track" style="--fill:88%;--fill-color:var(--blue)"><span></span></div></div><b>35 / 40</b></div>
+            <div class="resource-row"><div><strong>Vendor Trucks</strong><div class="resource-track" style="--fill:80%;--fill-color:var(--green)"><span></span></div></div><b>28 / 35</b></div>
+            <div class="resource-row"><div><strong>Drivers On Shift</strong><div class="resource-track" style="--fill:81%;--fill-color:var(--purple)"><span></span></div></div><b>73 / 90</b></div>
+            <div class="resource-row"><div><strong>Frac Tanks</strong><div class="resource-track" style="--fill:75%;--fill-color:var(--orange)"><span></span></div></div><b>6 / 8</b></div>
+            <div class="resource-row"><div><strong>Fuel Inventory</strong><div class="resource-track" style="--fill:71%;--fill-color:var(--cyan)"><span></span></div></div><b>210K gal</b></div>
+          </article>
+        </section>
+
+        <section class="alerts-workspace" aria-label="Alerts workspace">
+          <div class="alerts-workspace-head">
+            <div>
+              <h2>Alerts</h2>
+              <p>Active storm response alerts across sites, drivers, fuel assets, and outages.</p>
+            </div>
+            <div class="alerts-summary">
+              <span id="alertTotal">0 Active</span>
+              <span id="alertCritical">0 Critical</span>
+              <span id="alertHigh">0 High</span>
+            </div>
+          </div>
+          <div class="alert-list" id="alertsWorkspaceList"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="historyModal" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+      <header class="modal-head">
+        <div>
+          <h2 id="historyTitle">Service History</h2>
+          <p id="historySubtitle">Selected site timeline</p>
+        </div>
+        <button class="modal-close" data-close-modal="historyModal" aria-label="Close history">&times;</button>
+      </header>
+      <div class="modal-body">
+        <div class="timeline" id="historyList"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="sendModal" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="sendTitle">
+      <header class="modal-head">
+        <div>
+          <h2 id="sendTitle">Send Status Update</h2>
+          <p id="sendSubtitle">Prepared for selected station and response teams</p>
+        </div>
+        <button class="modal-close" data-close-modal="sendModal" aria-label="Close send update">&times;</button>
+      </header>
+      <div class="modal-body">
+        <div class="send-grid">
+          <div class="send-card">
+            <h3>Recipients</h3>
+            <label class="recipient"><input type="checkbox" checked value="Selected Station"> Selected Station</label>
+            <label class="recipient"><input type="checkbox" checked value="Storm Command"> Storm Command</label>
+            <label class="recipient"><input type="checkbox" checked value="Assigned Driver"> Assigned Driver</label>
+            <label class="recipient"><input type="checkbox" value="Vendor Dispatch"> Vendor Dispatch</label>
+            <label class="recipient"><input type="checkbox" value="Regional Manager"> Regional Manager</label>
+          </div>
+          <div class="send-card">
+            <h3>Status Snapshot</h3>
+            <div class="kv"><span>Site</span><strong id="sendSite">Walmart Store #1234</strong></div>
+            <div class="kv"><span>Power</span><strong id="sendPower">No Power</strong></div>
+            <div class="kv"><span>Fuel</span><strong id="sendFuel">28%</strong></div>
+            <div class="kv"><span>Truck</span><strong id="sendTruck">FP-23</strong></div>
+            <div class="kv"><span>ETA</span><strong id="sendEta">10:45 AM</strong></div>
+          </div>
+        </div>
+        <div class="send-card" style="margin-top:14px">
+          <h3>Message</h3>
+          <textarea class="message-box" id="sendMessage"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="action-btn" data-close-modal="sendModal">Cancel</button>
+          <button class="action-btn green" id="confirmSend">Send Update</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="alertsModal" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="alertsTitle">
+      <header class="modal-head">
+        <div>
+          <h2 id="alertsTitle">Active Alerts</h2>
+          <p id="alertsSubtitle">Storm response alerts by priority and operational impact</p>
+        </div>
+        <button class="modal-close" data-close-modal="alertsModal" aria-label="Close alerts">&times;</button>
+      </header>
+      <div class="modal-body">
+        <div class="alert-list" id="alertsList"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const markers = document.querySelectorAll(".marker");
+    const mapArt = document.querySelector(".map-art");
+    const toast = document.querySelector("#toast");
+    let mapScale = 1;
+    let toastTimer;
+    let currentSite = "Walmart Store #1234";
+    let activeQueueFilter = "all";
+    let activeRiskFilter = "all";
+    let activeSort = "priority";
+
+    const siteData = {
+      "Walmart Store #1234": {
+        location: "Tampa, FL 33607 &bull; Retail Store",
+        priority: "Critical",
+        power: "No Power",
+        since: "Oct 8, 01:23 AM",
+        generators: "2 Active",
+        capacity: "1,000 kW Total",
+        fuel: "28%",
+        runtime: "2h 15m",
+        refill: "Today, 11:30 AM",
+        unit: "FP-23",
+        driver: "John Davis",
+        truckStatus: "En Route",
+        eta: "10:45 AM &bull; 34 min",
+        service: "Oct 8, 12:15 AM",
+        diesel: "32.4k Gal",
+        notes: "Priority site due to pharmacy and grocery operations.",
+        history: [
+          ["10:24 AM", "Status update prepared", "FP-23 en route with 34 min ETA; station remains on generator."],
+          ["09:50 AM", "Fuel level check", "Tank reported at 28% with estimated runtime of 2h 15m."],
+          ["08:35 AM", "Dispatch assigned", "Company truck FP-23 assigned to refill generators."],
+          ["01:23 AM", "Power outage detected", "Site moved to generator power after utility outage."]
+        ]
+      },
+      "Walmart DC #6084": {
+        location: "Lakeland, FL 33801 &bull; Distribution Center",
+        priority: "Critical",
+        power: "On Generator",
+        since: "Oct 8, 02:10 AM",
+        generators: "4 Active",
+        capacity: "2,400 kW Total",
+        fuel: "41%",
+        runtime: "3h 05m",
+        refill: "Today, 12:10 PM",
+        unit: "V-15",
+        driver: "Carlos R.",
+        truckStatus: "En Route",
+        eta: "10:50 AM &bull; 32 min",
+        service: "Oct 8, 12:40 AM",
+        diesel: "48.1k Gal",
+        notes: "Regional grocery distribution hub with cold-chain dependency.",
+        history: [
+          ["10:18 AM", "Driver confirmed route", "V-15 cleared for final approach to Lakeland DC."],
+          ["09:40 AM", "Generator load reviewed", "Four generators stable at distribution center load."],
+          ["02:10 AM", "Generator transfer complete", "Facility switched to backup generator power."]
+        ]
+      },
+      "Bank of America #114": {
+        location: "St. Petersburg, FL 33701 &bull; Branch",
+        priority: "High",
+        power: "On Generator",
+        since: "Oct 8, 03:44 AM",
+        generators: "1 Active",
+        capacity: "250 kW Total",
+        fuel: "53%",
+        runtime: "4h 20m",
+        refill: "Today, 1:45 PM",
+        unit: "FP-18",
+        driver: "Sarah K.",
+        truckStatus: "In Progress",
+        eta: "On site",
+        service: "Today, 1:15 AM",
+        diesel: "8.2k Gal",
+        notes: "Generator running normally; next task is routine refill.",
+        history: [
+          ["10:05 AM", "Routine refill started", "FP-18 on site and servicing branch generator."],
+          ["08:20 AM", "Access confirmed", "Branch manager confirmed service gate access."],
+          ["03:44 AM", "Generator status changed", "Branch operating on generator power."]
+        ]
+      },
+      "Walmart Store #3345": {
+        location: "Sarasota, FL 34236 &bull; Retail Store",
+        priority: "High",
+        power: "No Power",
+        since: "Oct 8, 04:02 AM",
+        generators: "2 Active",
+        capacity: "900 kW Total",
+        fuel: "35%",
+        runtime: "1h 50m",
+        refill: "Today, 11:20 AM",
+        unit: "V-09",
+        driver: "Mike T.",
+        truckStatus: "Delayed",
+        eta: "11:20 AM &bull; traffic",
+        service: "Oct 8, 01:05 AM",
+        diesel: "24.8k Gal",
+        notes: "Traffic delay on the southern access road.",
+        history: [
+          ["10:12 AM", "Delay reported", "V-09 delayed by traffic on southern access route."],
+          ["09:10 AM", "Priority raised", "Fuel-out risk moved under two hours."],
+          ["04:02 AM", "Power outage detected", "Retail site transferred to generator power."]
+        ]
+      },
+      "Frac Tank FT-01": {
+        location: "Port Charlotte, FL 33948 &bull; Fuel Asset",
+        priority: "Critical",
+        power: "Fuel Asset",
+        since: "Activated Oct 8, 06:00 AM",
+        generators: "Linked to 5 Sites",
+        capacity: "18,000 gal",
+        fuel: "15%",
+        runtime: "Refill needed",
+        refill: "Immediate dispatch",
+        unit: "V-12",
+        driver: "Ana M.",
+        truckStatus: "Refueling",
+        eta: "On site",
+        service: "Today, 9:40 AM",
+        diesel: "2.7k Gal remaining",
+        notes: "East frac tank is below operating threshold.",
+        history: [
+          ["10:20 AM", "Refueling in progress", "V-12 connected and replenishing FT-01."],
+          ["09:40 AM", "Low fuel alert", "FT-01 dropped to 15% remaining fuel."],
+          ["06:00 AM", "Asset activated", "Frac tank brought into active storm response pool."]
+        ]
+      },
+      "Assigned Truck FP-23": {
+        location: "Tampa corridor &bull; Company Truck",
+        priority: "En Route",
+        power: "Mobile Asset",
+        since: "Dispatched 10:11 AM",
+        generators: "Assigned to Store #1234",
+        capacity: "9,200 gal tanker",
+        fuel: "72%",
+        runtime: "34 min ETA",
+        refill: "After current delivery",
+        unit: "FP-23",
+        driver: "John Davis",
+        truckStatus: "En Route",
+        eta: "10:45 AM &bull; 34 min",
+        service: "Pre-trip complete",
+        diesel: "Full load",
+        notes: "Route is clear; driver has confirmed destination.",
+        history: [
+          ["10:11 AM", "Truck dispatched", "FP-23 accepted route to Walmart Store #1234."],
+          ["10:05 AM", "Load verified", "Tanker released with full load for critical refill."],
+          ["09:55 AM", "Driver check-in", "John Davis confirmed availability."]
+        ]
+      }
+    };
+
+    const alertData = [
+      {
+        id: "fuel-risk",
+        severity: "critical",
+        title: "38 Sites at risk of fuel-out",
+        site: "Walmart Store #2021",
+        category: "Fuel",
+        time: "10:18 AM",
+        detail: "Critical locations have less than two hours of generator runtime. Prioritize unassigned refill jobs first.",
+        action: "Focus Job"
+      },
+      {
+        id: "truck-delay",
+        severity: "high",
+        title: "Truck V-12 delayed by traffic",
+        site: "Frac Tank FT-01",
+        category: "Dispatch",
+        time: "10:07 AM",
+        detail: "Vendor truck V-12 is delayed 45 minutes on the southern route. Fuel asset remains below threshold.",
+        action: "Open Asset"
+      },
+      {
+        id: "frac-low",
+        severity: "high",
+        title: "Frac Tank East low",
+        site: "Frac Tank FT-01",
+        category: "Fuel Asset",
+        time: "09:52 AM",
+        detail: "FT-01 is at 15% fuel. Refill is recommended before assigning additional dependent generator sites.",
+        action: "Open Asset"
+      },
+      {
+        id: "new-outages",
+        severity: "info",
+        title: "12 new outages reported",
+        site: "Walmart Store #3345",
+        category: "Power",
+        time: "09:41 AM",
+        detail: "New outage reports came in from Sarasota and Lakeland. Review affected jobs and generator assignments.",
+        action: "Review Site"
+      }
+    ];
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function updateDetails(site) {
+      const data = siteData[site] || {
+        location: "Tampa Bay Region &bull; Response Asset",
+        priority: "Active",
+        power: "Monitoring",
+        since: "Updated now",
+        generators: "1 Active",
+        capacity: "Operational",
+        fuel: "68%",
+        runtime: "Stable",
+        refill: "Scheduled",
+        unit: "Dispatch",
+        driver: "Operations Team",
+        truckStatus: "Active",
+        eta: "Live",
+        service: "Current shift",
+        diesel: "Available",
+        notes: "Live response object selected from the map.",
+        history: [
+          ["Now", "Object selected", "Live response object loaded from the storm map."],
+          ["Earlier", "Monitoring", "Operations team is tracking this asset."]
+        ]
+      };
+
+      currentSite = site;
+      document.querySelector("#detailTitle").textContent = site;
+      document.querySelector("#detailLocation").innerHTML = data.location;
+      document.querySelector("#detailPriority").textContent = data.priority;
+      document.querySelector("#detailPower").textContent = data.power;
+      document.querySelector("#detailPower").style.color = data.power === "No Power" ? "var(--red)" : "var(--green)";
+      document.querySelector("#detailSince").textContent = data.since;
+      document.querySelector("#detailGenerators").textContent = data.generators;
+      document.querySelector("#detailCapacity").textContent = data.capacity;
+      document.querySelector("#detailFuel").textContent = data.fuel;
+      document.querySelector("#detailFuelBar").style.setProperty("--value", data.fuel);
+      document.querySelector("#detailRuntime").textContent = data.runtime;
+      document.querySelector("#detailRefill").textContent = data.refill;
+      document.querySelector("#detailUnit").textContent = data.unit;
+      document.querySelector("#detailDriver").textContent = data.driver;
+      document.querySelector("#detailTruckStatus").textContent = data.truckStatus;
+      document.querySelector("#detailEta").innerHTML = data.eta;
+      document.querySelector("#detailService").textContent = data.service;
+      document.querySelector("#detailDiesel").textContent = data.diesel;
+      document.querySelector("#detailNotes").textContent = data.notes;
+    }
+
+    function selectedData() {
+      return siteData[currentSite] || {
+        power: document.querySelector("#detailPower").textContent,
+        fuel: document.querySelector("#detailFuel").textContent,
+        unit: document.querySelector("#detailUnit").textContent,
+        eta: document.querySelector("#detailEta").textContent,
+        notes: document.querySelector("#detailNotes").textContent,
+        history: [
+          ["Now", "Object selected", "Live response object loaded from the storm map."],
+          ["Earlier", "Monitoring", "Operations team is tracking this asset."]
+        ]
+      };
+    }
+
+    function openModal(id) {
+      const modal = document.querySelector(`#${id}`);
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeModal(id) {
+      const modal = document.querySelector(`#${id}`);
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    }
+
+    function openHistory() {
+      const data = selectedData();
+      document.querySelector("#historyTitle").textContent = `${currentSite} History`;
+      document.querySelector("#historySubtitle").textContent = "Fuel, generator, dispatch, and outage timeline";
+      document.querySelector("#historyList").innerHTML = data.history.map(([time, title, body]) => `
+        <article class="timeline-item">
+          <div class="timeline-time">${time}</div>
+          <div><strong>${title}</strong><span>${body}</span></div>
+        </article>
+      `).join("");
+      openModal("historyModal");
+    }
+
+    function openSendUpdate() {
+      const data = selectedData();
+      document.querySelector("#sendSite").textContent = currentSite;
+      document.querySelector("#sendPower").textContent = data.power;
+      document.querySelector("#sendFuel").textContent = data.fuel;
+      document.querySelector("#sendTruck").textContent = data.unit;
+      document.querySelector("#sendEta").innerHTML = data.eta;
+      document.querySelector("#sendMessage").value =
+        `${currentSite} update: ${data.power}. Fuel level ${data.fuel}. ` +
+        `Assigned unit ${data.unit}, ETA ${data.eta.replaceAll("&bull;", "-")}. ${data.notes}`;
+      openModal("sendModal");
+    }
+
+    function alertMarkup() {
+      return alertData.map((alert) => `
+        <article class="alert-card ${alert.severity}" data-alert-card="${alert.id}">
+          <div>
+            <h3>${alert.title}</h3>
+            <p>${alert.detail}</p>
+            <div class="alert-meta">
+              <span>${alert.severity.toUpperCase()}</span>
+              <span>${alert.category}</span>
+              <span>${alert.site}</span>
+              <span>${alert.time}</span>
+            </div>
+          </div>
+          <div class="alert-actions">
+            <button class="filter-btn" data-alert-focus="${alert.id}">${alert.action}</button>
+            <button class="filter-btn" data-alert-ack="${alert.id}">Acknowledge</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderAlerts(targetSelector) {
+      document.querySelector(targetSelector).innerHTML = alertMarkup();
+    }
+
+    function updateAlertSummary() {
+      document.querySelector("#alertTotal").textContent = `${alertData.length} Active`;
+      document.querySelector("#alertCritical").textContent = `${alertData.filter((alert) => alert.severity === "critical").length} Critical`;
+      document.querySelector("#alertHigh").textContent = `${alertData.filter((alert) => alert.severity === "high").length} High`;
+      document.querySelector("#navAlertCount").textContent = alertData.length;
+      document.querySelector("#topAlertCount").textContent = alertData.length;
+    }
+
+    function setNav(section) {
+      document.querySelectorAll("[data-nav]").forEach((item) => item.classList.toggle("active", item.dataset.nav === section));
+    }
+
+    function setContentMode(mode) {
+      const content = document.querySelector(".content");
+      content.classList.remove("alerts-mode", "map-mode", "jobs-mode", "resources-mode");
+      if (mode) content.classList.add(mode);
+    }
+
+    function openHomeTab() {
+      setContentMode(null);
+      setNav("home");
+      showToast("Storm Home opened");
+    }
+
+    function openMapTab() {
+      setContentMode("map-mode");
+      setNav("map");
+      showToast("Live Map opened");
+    }
+
+    function openJobsTab() {
+      setContentMode("jobs-mode");
+      setNav("jobs");
+      applyJobView();
+      showToast("Job Queue opened");
+    }
+
+    function openResourcesTab() {
+      setContentMode("resources-mode");
+      setNav("resources");
+      showToast("Resources opened");
+    }
+
+    function openAlertsTab(selectedId = null) {
+      renderAlerts("#alertsWorkspaceList");
+      updateAlertSummary();
+      setContentMode("alerts-mode");
+      setNav("alerts");
+      closeModal("alertsModal");
+
+      if (selectedId) {
+        const card = document.querySelector(`#alertsWorkspaceList [data-alert-card="${selectedId}"]`);
+        if (card) {
+          card.scrollIntoView({ block: "nearest" });
+          card.animate(
+            [{ transform: "scale(1)" }, { transform: "scale(1.015)" }, { transform: "scale(1)" }],
+            { duration: 280 }
+          );
+        }
+      }
+    }
+
+    function openAlerts(selectedId = null) {
+      renderAlerts("#alertsList");
+
+      if (selectedId) {
+        const selected = alertData.find((alert) => alert.id === selectedId);
+        document.querySelector("#alertsTitle").textContent = selected ? selected.title : "Active Alerts";
+        document.querySelector("#alertsSubtitle").textContent = selected ? `${selected.category} alert for ${selected.site}` : "Storm response alerts by priority and operational impact";
+      } else {
+        document.querySelector("#alertsTitle").textContent = "Active Alerts";
+        document.querySelector("#alertsSubtitle").textContent = "Storm response alerts by priority and operational impact";
+      }
+
+      openModal("alertsModal");
+
+      if (selectedId) {
+        const card = document.querySelector(`[data-alert-card="${selectedId}"]`);
+        if (card) {
+          card.scrollIntoView({ block: "nearest" });
+          card.animate(
+            [{ transform: "scale(1)" }, { transform: "scale(1.015)" }, { transform: "scale(1)" }],
+            { duration: 280 }
+          );
+        }
+      }
+    }
+
+    function focusAlertTarget(alertId) {
+      const alert = alertData.find((item) => item.id === alertId);
+      if (!alert) return;
+      updateDetails(alert.site);
+      document.querySelectorAll(".jobs-table tbody tr").forEach((row) => {
+        row.classList.toggle("active-row", row.dataset.site === alert.site);
+      });
+      closeModal("alertsModal");
+      setContentMode(null);
+      setNav("home");
+      showToast(`${alert.site} loaded from alert`);
+    }
+
+    function jobRows() {
+      return [...document.querySelectorAll(".jobs-table tbody tr[data-status]")];
+    }
+
+    function updateJobCounts() {
+      const rows = jobRows();
+      const counts = rows.reduce((acc, row) => {
+        const priorityMatch = activeRiskFilter === "all" || row.dataset.priority === activeRiskFilter;
+        if (!priorityMatch) return acc;
+        acc.all += 1;
+        acc[row.dataset.status] = (acc[row.dataset.status] || 0) + 1;
+        return acc;
+      }, { all: 0, unassigned: 0, progress: 0, delayed: 0, completed: 0 });
+
+      Object.entries(counts).forEach(([key, value]) => {
+        const target = document.querySelector(`[data-count="${key}"]`);
+        if (target) target.textContent = value;
+      });
+      document.querySelector("#navJobCount").textContent = rows.length;
+    }
+
+    function updatePriorityFilterCounts() {
+      const counts = jobRows().reduce((acc, row) => {
+        acc.all += 1;
+        acc[row.dataset.priority] = (acc[row.dataset.priority] || 0) + 1;
+        return acc;
+      }, { all: 0, critical: 0, high: 0, medium: 0 });
+
+      Object.entries(counts).forEach(([key, value]) => {
+        const target = document.querySelector(`[data-filter-count="${key}"]`);
+        if (target) target.textContent = value;
+      });
+    }
+
+    function applyJobView() {
+      let visibleCount = 0;
+      jobRows().forEach((row) => {
+        const statusMatch = activeQueueFilter === "all" || row.dataset.status === activeQueueFilter;
+        const priorityMatch = activeRiskFilter === "all" || row.dataset.priority === activeRiskFilter;
+        const visible = statusMatch && priorityMatch;
+        row.hidden = !visible;
+        if (visible) visibleCount += 1;
+      });
+      document.querySelector(".empty-row").hidden = visibleCount !== 0;
+      updateJobCounts();
+    }
+
+    function sortJobs() {
+      const tbody = document.querySelector(".jobs-table tbody");
+      const sorted = jobRows().sort((a, b) => {
+        if (activeSort === "risk") return Number(a.dataset.risk) - Number(b.dataset.risk);
+        return Number(a.dataset.priorityRank) - Number(b.dataset.priorityRank) || Number(a.dataset.risk) - Number(b.dataset.risk);
+      });
+      sorted.forEach((row) => tbody.appendChild(row));
+      tbody.appendChild(document.querySelector(".empty-row"));
+      applyJobView();
+    }
+
+    markers.forEach((marker) => {
+      marker.addEventListener("click", () => {
+        markers.forEach((item) => item.classList.remove("active"));
+        marker.classList.add("active");
+        updateDetails(marker.dataset.site);
+        showToast(`${marker.dataset.site} selected`);
+      });
+    });
+
+    document.querySelectorAll("[data-layer-toggle]").forEach((input) => {
+      input.addEventListener("change", () => {
+        const layer = input.dataset.layerToggle;
+        document.querySelectorAll(`[data-layer="${layer}"]`).forEach((item) => {
+          item.classList.toggle("map-hidden", !input.checked);
+        });
+        showToast(`${input.nextElementSibling.nextElementSibling.textContent} ${input.checked ? "shown" : "hidden"}`);
+      });
+    });
+
+    document.querySelector(".layer-toggle-btn").addEventListener("click", () => {
+      const panel = document.querySelector(".layers");
+      const collapsed = panel.classList.toggle("collapsed");
+      const button = document.querySelector(".layer-toggle-btn");
+      button.setAttribute("aria-expanded", String(!collapsed));
+      button.setAttribute("aria-label", collapsed ? "Expand map layers" : "Collapse map layers");
+      showToast(collapsed ? "Map layers collapsed" : "Map layers expanded");
+    });
+
+    document.querySelectorAll(".map-btn").forEach((button) => {
+      button.addEventListener("click", () => {
+        const label = button.getAttribute("aria-label");
+        if (label === "Zoom in") mapScale = Math.min(1.22, mapScale + .08);
+        if (label === "Zoom out") mapScale = Math.max(.9, mapScale - .08);
+        if (label === "Center map") mapScale = 1;
+        if (label === "Map layers") document.querySelector(".layers").scrollIntoView({ block: "nearest" });
+        mapArt.style.setProperty("--map-scale", mapScale);
+        showToast(label === "Center map" ? "Map centered" : label);
+      });
+    });
+
+    document.querySelectorAll(".alert-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".alert-chip").forEach((item) => item.classList.remove("active"));
+        chip.classList.add("active");
+        chip.animate(
+          [{ transform: "scale(1)" }, { transform: "scale(.97)" }, { transform: "scale(1)" }],
+          { duration: 180 }
+        );
+        openAlerts(chip.dataset.alertId);
+      });
+    });
+
+    document.querySelectorAll(".metric").forEach((metric) => {
+      metric.tabIndex = 0;
+      metric.addEventListener("click", () => {
+        document.querySelectorAll(".metric").forEach((item) => item.classList.remove("active"));
+        metric.classList.add("active");
+        showToast(`${metric.querySelector(".metric-title").textContent}: ${metric.querySelector(".metric-value").textContent.trim()}`);
+      });
+    });
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((item) => item.classList.remove("active"));
+        tab.classList.add("active");
+        activeQueueFilter = tab.dataset.filter;
+        applyJobView();
+        showToast(`${tab.textContent.trim()} jobs shown`);
+      });
+    });
+
+    document.querySelectorAll(".jobs-table tbody tr").forEach((row) => {
+      row.addEventListener("click", (event) => {
+        document.querySelectorAll(".jobs-table tbody tr").forEach((item) => item.classList.remove("active-row"));
+        row.classList.add("active-row");
+        updateDetails(row.dataset.site);
+        showToast(`${row.dataset.site} loaded in Site Details`);
+        event.stopPropagation();
+      });
+    });
+
+    document.querySelectorAll("[data-action]").forEach((button) => {
+      button.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const action = button.dataset.action;
+        if (action === "history") {
+          openHistory();
+          return;
+        }
+        if (action === "update") {
+          openSendUpdate();
+          return;
+        }
+        if (action === "alerts") {
+          openAlertsTab();
+          return;
+        }
+        if (action === "filter") {
+          const card = document.querySelector("#jobFilterCard");
+          const isOpen = card.classList.toggle("open");
+          button.setAttribute("aria-expanded", String(isOpen));
+          return;
+        }
+        if (action === "sort") {
+          activeSort = activeSort === "priority" ? "risk" : "priority";
+          button.textContent = activeSort === "priority" ? "Sort: Priority" : "Sort: Fuel Risk";
+          sortJobs();
+          showToast(`${button.textContent} applied`);
+          return;
+        }
+        const messages = {
+          "new-job": "New job draft created",
+          assign: "Assignment workflow opened",
+          view: "Job details opened"
+        };
+        showToast(messages[action] || "Action received");
+      });
+    });
+
+    document.querySelectorAll("[data-priority-filter]").forEach((option) => {
+      option.addEventListener("click", (event) => {
+        event.stopPropagation();
+        activeRiskFilter = option.dataset.priorityFilter;
+        document.querySelectorAll("[data-priority-filter]").forEach((item) => item.classList.remove("active"));
+        option.classList.add("active");
+        document.querySelector("#jobFilterCard").classList.remove("open");
+        document.querySelector('[data-action="filter"]').setAttribute("aria-expanded", "false");
+        document.querySelector('[data-action="filter"]').textContent =
+          activeRiskFilter === "all" ? "Filters" : `Filter: ${option.childNodes[0].textContent.trim()}`;
+        applyJobView();
+        showToast(`${option.childNodes[0].textContent.trim()} jobs shown`);
+      });
+    });
+
+    function handleAlertListClick(event) {
+      const focusButton = event.target.closest("[data-alert-focus]");
+      const ackButton = event.target.closest("[data-alert-ack]");
+      if (focusButton) {
+        focusAlertTarget(focusButton.dataset.alertFocus);
+        return;
+      }
+      if (ackButton) {
+        const alert = alertData.find((item) => item.id === ackButton.dataset.alertAck);
+        ackButton.closest(".alert-card").style.opacity = ".55";
+        ackButton.textContent = "Acknowledged";
+        ackButton.disabled = true;
+        showToast(`${alert ? alert.title : "Alert"} acknowledged`);
+      }
+    }
+
+    document.querySelector("#alertsList").addEventListener("click", handleAlertListClick);
+    document.querySelector("#alertsWorkspaceList").addEventListener("click", handleAlertListClick);
+
+    document.querySelectorAll("[data-nav]").forEach((item) => {
+      item.addEventListener("click", () => {
+        if (item.dataset.nav === "alerts") {
+          openAlertsTab();
+          return;
+        }
+        if (item.dataset.nav === "map") {
+          openMapTab();
+          return;
+        }
+        if (item.dataset.nav === "jobs") {
+          openJobsTab();
+          return;
+        }
+        if (item.dataset.nav === "resources") {
+          openResourcesTab();
+          return;
+        }
+        if (item.dataset.nav === "home") {
+          openHomeTab();
+        }
+      });
+    });
+
+    document.addEventListener("click", (event) => {
+      const card = document.querySelector("#jobFilterCard");
+      const filterButton = document.querySelector('[data-action="filter"]');
+      if (!card.contains(event.target) && event.target !== filterButton) {
+        card.classList.remove("open");
+        filterButton.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    document.querySelectorAll("[data-close-modal]").forEach((button) => {
+      button.addEventListener("click", () => closeModal(button.dataset.closeModal));
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+      backdrop.addEventListener("click", (event) => {
+        if (event.target === backdrop) closeModal(backdrop.id);
+      });
+    });
+
+    document.querySelector("#confirmSend").addEventListener("click", () => {
+      const recipients = [...document.querySelectorAll("#sendModal input[type='checkbox']:checked")]
+        .map((input) => input.value);
+      closeModal("sendModal");
+      showToast(`Update sent to ${recipients.join(", ")}`);
+      const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      if (siteData[currentSite]) {
+        siteData[currentSite].history.unshift([
+          now,
+          "Status update sent",
+          `Update shared with ${recipients.join(", ")}.`
+        ]);
+      }
+    });
+
+    updatePriorityFilterCounts();
+    updateJobCounts();
+    sortJobs();
+    renderAlerts("#alertsWorkspaceList");
+    updateAlertSummary();
+  </script>
+</body>
+</html>
